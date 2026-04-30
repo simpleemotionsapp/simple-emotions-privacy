@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reset password - Simple Emotions</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #050f0c;
+        color: #ffffff;
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: #111827;
+        border-radius: 16px;
+        padding: 24px;
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 24px;
+      }
+
+      p {
+        color: #9ca3af;
+        line-height: 1.5;
+      }
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #374151;
+        background: #0b1220;
+        color: #ffffff;
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 10px;
+        background: #34c759;
+        color: #050f0c;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .message {
+        margin-top: 14px;
+        color: #9ca3af;
+      }
+
+      .error {
+        color: #ef4444;
+      }
+
+      .success {
+        color: #34c759;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <h1>Reset your password</h1>
+      <p>Set a new password for your Simple Emotions account.</p>
+
+      <input id="password" type="password" placeholder="New password" />
+      <button onclick="updatePassword()">Save new password</button>
+
+      <div id="message" class="message"></div>
+    </div>
+
+    <script>
+      const SUPABASE_URL = "TU_WKLEJ_SUPABASE_URL";
+      const SUPABASE_ANON_KEY = "TU_WKLEJ_SUPABASE_ANON_KEY";
+
+      const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+      );
+
+      const message = document.getElementById("message");
+
+      async function prepareSession() {
+        const url = new URL(window.location.href);
+        const code = url.searchParams.get("code");
+
+        if (code) {
+          const { error } = await client.auth.exchangeCodeForSession(code);
+
+          if (error) {
+            message.className = "message error";
+            message.textContent = error.message;
+          }
+        }
+      }
+
+      async function updatePassword() {
+        const password = document.getElementById("password").value;
+
+        if (!password || password.length < 6) {
+          message.className = "message error";
+          message.textContent = "Password must be at least 6 characters.";
+          return;
+        }
+
+        const { error } = await client.auth.updateUser({
+          password,
+        });
+
+        if (error) {
+          message.className = "message error";
+          message.textContent = error.message;
+          return;
+        }
+
+        message.className = "message success";
+        message.textContent =
+          "Password updated. You can now return to the app and sign in.";
+      }
+
+      prepareSession();
+    </script>
+  </body>
+</html>
